@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMBER & OAK — Fine Dining</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0b09;
+    --bg-soft:#15130f;
+    --gold:#c9a14a;
+    --gold-soft:#e6c98b;
+    --paper:#f4efe6;
+    --mute:#8c8478;
+    --line:rgba(244,239,230,0.12);
+    --display:'Cormorant Garamond', serif;
+    --body:'Jost', sans-serif;
+    --mono:'Space Mono', monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--paper);font-family:var(--body);overflow-x:hidden;}
+  ::selection{background:var(--gold);color:#0c0b09;}
+  img{display:block;max-width:100%;}
+
+  /* ===== Nav ===== */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:300;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:26px 6vw;transition:background .4s ease, padding .4s ease, backdrop-filter .4s ease;
+  }
+  header.scrolled{background:rgba(12,11,9,0.85);backdrop-filter:blur(10px);padding:16px 6vw;border-bottom:1px solid var(--line);}
+  .logo{font-family:var(--display);font-size:1.6rem;letter-spacing:.1em;font-weight:600;color:var(--paper);text-decoration:none;}
+  .logo span{color:var(--gold);}
+  nav ul{list-style:none;display:flex;gap:42px;}
+  nav a{
+    color:var(--paper);text-decoration:none;font-family:var(--mono);font-size:11px;
+    letter-spacing:.2em;text-transform:uppercase;opacity:.8;transition:.3s;position:relative;
+  }
+  nav a:hover{opacity:1;color:var(--gold-soft);}
+  .reserve-btn{
+    font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    border:1px solid var(--gold);color:var(--gold-soft);padding:10px 22px;text-decoration:none;
+    transition:.4s;
+  }
+  .reserve-btn:hover{background:var(--gold);color:#0c0b09;}
+  .menu-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:400;}
+  .menu-toggle span{width:24px;height:1px;background:var(--paper);}
+
+  /* ===== Hero ===== */
+  #hero{
+    position:relative;min-height:100vh;display:flex;align-items:flex-end;
+    overflow:hidden;
+  }
+  #hero img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    filter:saturate(1.15) contrast(1.08) brightness(0.95);
+    transform:scale(1.05);
+  }
+  #hero::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(12,11,9,0.55) 0%, rgba(12,11,9,0.35) 40%, rgba(12,11,9,0.92) 92%);
+  }
+  .hero-content{position:relative;z-index:10;padding:0 6vw 100px;max-width:760px;}
+  .hero-eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:.4em;color:var(--gold-soft);
+    text-transform:uppercase;margin-bottom:24px;
+    opacity:0;animation:fadeUp 1s ease .3s forwards;
+  }
+  .hero-content h1{
+    font-family:var(--display);font-weight:500;font-style:italic;
+    font-size:clamp(3rem,9vw,6.4rem);line-height:1.05;
+    opacity:0;animation:fadeUp 1.1s ease .5s forwards;
+  }
+  .hero-content p{
+    font-family:var(--body);font-weight:300;color:#d8d1c4;font-size:1.05rem;
+    max-width:480px;margin-top:26px;line-height:1.8;
+    opacity:0;animation:fadeUp 1.1s ease .7s forwards;
+  }
+  .hero-cta{margin-top:42px;display:flex;gap:18px;flex-wrap:wrap;opacity:0;animation:fadeUp 1.1s ease .9s forwards;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+  .btn{
+    font-family:var(--mono);font-size:11px;letter-spacing:.25em;text-transform:uppercase;
+    padding:16px 30px;text-decoration:none;transition:.4s;
+  }
+  .btn.primary{background:var(--gold);color:#0c0b09;font-weight:700;border:1px solid var(--gold);}
+  .btn.primary:hover{box-shadow:0 0 30px rgba(201,161,74,0.4);}
+  .btn.ghost{border:1px solid var(--line);color:var(--paper);}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold-soft);}
+  .scroll-cue{
+    position:absolute;bottom:38px;right:6vw;z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--mute);text-transform:uppercase;
+  }
+  .scroll-line{width:1px;height:50px;background:linear-gradient(var(--gold),transparent);animation:drop 2s ease-in-out infinite;}
+  @keyframes drop{0%{opacity:0;transform:scaleY(0);transform-origin:top;}50%{opacity:1;transform:scaleY(1);}100%{opacity:0;transform:scaleY(1);transform-origin:bottom;}}
+
+  /* ===== Section shell ===== */
+  section{padding:140px 6vw;position:relative;}
+  .section-head{text-align:center;max-width:680px;margin:0 auto 70px;}
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:.4em;color:var(--gold-soft);
+    text-transform:uppercase;margin-bottom:18px;
+  }
+  .section-head h2{font-family:var(--display);font-weight:500;font-style:italic;font-size:clamp(2rem,5vw,3.4rem);}
+  .section-head p{color:var(--mute);margin-top:18px;font-weight:300;line-height:1.8;}
+
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .9s ease, transform .9s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ===== Ambiance / story split ===== */
+  #ambiance{background:var(--bg-soft);display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;align-items:stretch;}
+  .ambiance-media{position:relative;overflow:hidden;min-height:560px;}
+  .ambiance-media img{
+    width:100%;height:100%;object-fit:cover;position:absolute;inset:0;
+    filter:saturate(1.2) contrast(1.1) brightness(1.02);
+    transition:transform 1.2s ease;
+  }
+  .ambiance-media:hover img{transform:scale(1.06);}
+  .ambiance-text{
+    display:flex;flex-direction:column;justify-content:center;padding:80px 6vw;
+  }
+  .ambiance-text .eyebrow{margin-bottom:20px;}
+  .ambiance-text h3{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(1.8rem,3.4vw,2.8rem);line-height:1.2;margin-bottom:24px;}
+  .ambiance-text p{color:#cfc8ba;font-weight:300;line-height:1.9;margin-bottom:16px;}
+  .ambiance-stats{display:flex;gap:48px;margin-top:36px;}
+  .stat{font-family:var(--display);}
+  .stat strong{display:block;font-size:2.2rem;color:var(--gold-soft);font-weight:600;}
+  .stat span{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--mute);text-transform:uppercase;}
+
+  /* ===== MENU ===== */
+  #menu{background:var(--bg);}
+  .menu-tabs{display:flex;justify-content:center;gap:14px;margin-bottom:64px;flex-wrap:wrap;}
+  .menu-tab{
+    font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    padding:12px 24px;border:1px solid var(--line);color:var(--mute);cursor:pointer;
+    background:transparent;transition:.35s;
+  }
+  .menu-tab.active, .menu-tab:hover{border-color:var(--gold);color:var(--gold-soft);}
+  .menu-grid{display:none;grid-template-columns:repeat(2,1fr);gap:40px;max-width:1100px;margin:0 auto;}
+  .menu-grid.active{display:grid;}
+  .menu-item{
+    display:flex;gap:20px;align-items:flex-start;
+    padding:0 0 26px;border-bottom:1px dashed var(--line);
+  }
+  .menu-item-img{
+    width:96px;height:96px;flex:none;border-radius:4px;overflow:hidden;
+    position:relative;background:var(--bg-soft);
+  }
+  .menu-item-img img{
+    width:100%;height:100%;object-fit:cover;
+    filter:saturate(1.15) contrast(1.08) brightness(0.96);
+    transition:transform .6s ease;
+  }
+  .menu-item:hover .menu-item-img img{transform:scale(1.1);}
+  .menu-item-img::after{
+    content:"";position:absolute;inset:0;border:1px solid var(--line);border-radius:4px;pointer-events:none;
+  }
+  .menu-item-body{flex:1;display:flex;justify-content:space-between;gap:14px;align-items:flex-start;}
+  .menu-item-left{flex:1;}
+  .menu-item-name{font-family:var(--display);font-weight:600;font-size:1.25rem;color:var(--paper);line-height:1.3;}
+  .menu-item-name .tag{
+    font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--gold);
+    border:1px solid var(--gold);padding:2px 6px;margin-left:8px;vertical-align:middle;text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .menu-item-desc{font-weight:300;color:var(--mute);font-size:.88rem;margin-top:6px;line-height:1.6;}
+  .menu-item-price{
+    font-family:var(--display);font-style:italic;font-size:1.2rem;color:var(--gold-soft);white-space:nowrap;
+  }
+
+  /* ===== Reservation banner ===== */
+  #reserve{
+    background:linear-gradient(135deg, #16130d, #0c0b09);
+    text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  #reserve h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(2.2rem,6vw,4rem);}
+  #reserve p{color:var(--mute);margin:22px auto 40px;max-width:540px;font-weight:300;line-height:1.8;}
+
+  footer{
+    padding:60px 6vw 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:32px;
+    border-top:1px solid var(--line);
+  }
+  .footer-col h4{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--gold-soft);text-transform:uppercase;margin-bottom:16px;}
+  .footer-col p, .footer-col a{color:var(--mute);font-weight:300;font-size:.9rem;line-height:2;text-decoration:none;display:block;}
+  .footer-col a:hover{color:var(--gold-soft);}
+  .footer-bottom{text-align:center;padding-top:40px;margin-top:40px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.15em;}
+
+  @media(max-width:880px){
+    nav ul, .reserve-btn{display:none;}
+    .menu-toggle{display:flex;}
+    #ambiance{grid-template-columns:1fr;}
+    .ambiance-media{min-height:340px;}
+    .menu-grid{grid-template-columns:1fr;gap:24px;}
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader">
+  <a href="#hero" class="logo">EMBER <span>&</span> OAK</a>
+  <nav><ul>
+    <li><a href="#ambiance">Ambiance</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#reserve">Reserve</a></li>
+  </ul></nav>
+  <a href="#reserve" class="reserve-btn">Reserve a Table</a>
+  <div class="menu-toggle"><span></span><span></span><span></span></div>
+</header>
+
+<section id="hero">
+  <img src="images/hero-table.png" alt="Elegant table setting with wine glasses at Ember & Oak">
+  <div class="hero-content">
+    <div class="hero-eyebrow">Est. 2026 — Modern European Table</div>
+    <h1>Where every glass<br>holds a story.</h1>
+    <p>Seasonal plates, natural wine, and a room built for long evenings. Ember & Oak is a quiet corner of the city made for slow, deliberate dining.</p>
+    <div class="hero-cta">
+      <a href="#reserve" class="btn primary">Reserve a Table</a>
+      <a href="#menu" class="btn ghost">View Menu</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<section id="ambiance">
+  <div class="ambiance-media reveal">
+    <img src="./table.png" alt="Window-side table at dusk overlooking the street">
+  </div>
+  <div class="ambiance-text reveal">
+    <div class="eyebrow">The Room</div>
+    <h3>Street light, candlelight,<br><em>and nothing rushed.</em></h3>
+    <p>Our window tables catch the city as it slows down for the evening — headlights blurring past while the room stays warm and unhurried.</p>
+    <p>Every table is set the same way our menu is built: with restraint, intention, and a few details meant to be noticed.</p>
+    <div class="ambiance-stats">
+      <div class="stat"><strong>12</strong><span>Years Pouring</span></div>
+      <div class="stat"><strong>40+</strong><span>Natural Wines</span></div>
+      <div class="stat"><strong>4.9</strong><span>Guest Rating</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="menu">
+  <div class="section-head reveal">
+    <div class="eyebrow">Our Menu</div>
+    <h2>Crafted by Candlelight</h2>
+    <p>A small, seasonal menu built around what's fresh — paired with a wine list chosen to match, not compete.</p>
+  </div>
+
+  <div class="menu-tabs reveal">
+    <button class="menu-tab active" data-tab="starters">Starters</button>
+    <button class="menu-tab" data-tab="mains">Mains</button>
+    <button class="menu-tab" data-tab="desserts">Desserts</button>
+    <button class="menu-tab" data-tab="wine">Wine &amp; Bar</button>
+  </div>
+
+  <div class="menu-grid active" id="starters">
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/burrata-fig/200/200" alt="Burrata and charred fig"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Burrata & Charred Fig</div>
+          <div class="menu-item-desc">Cold-pressed olive oil, toasted hazelnut, sourdough crisp.</div>
+        </div>
+        <div class="menu-item-price">$16</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/beef-tartare/200/200" alt="Beef tartare"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Tartare of Beef <span class="tag">Chef's Pick</span></div>
+          <div class="menu-item-desc">Smoked egg yolk, capers, rye crouton.</div>
+        </div>
+        <div class="menu-item-price">$19</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/bone-marrow/200/200" alt="Roasted bone marrow"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Roasted Bone Marrow</div>
+          <div class="menu-item-desc">Parsley gremolata, grilled levain.</div>
+        </div>
+        <div class="menu-item-price">$18</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/heirloom-tomato/200/200" alt="Heirloom tomato salad"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Heirloom Tomato Salad</div>
+          <div class="menu-item-desc">Stracciatella, basil oil, aged balsamic.</div>
+        </div>
+        <div class="menu-item-price">$14</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="mains">
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/dry-aged-ribeye/200/200" alt="Dry-aged ribeye steak"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Dry-Aged Ribeye <span class="tag">For Two</span></div>
+          <div class="menu-item-desc">28-day aged, bone marrow butter, charred shallot.</div>
+        </div>
+        <div class="menu-item-price">$68</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/pan-seared-halibut/200/200" alt="Pan-seared halibut"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Pan-Seared Halibut</div>
+          <div class="menu-item-desc">Brown butter, capers, fennel pollen.</div>
+        </div>
+        <div class="menu-item-price">$34</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/mushroom-risotto/200/200" alt="Wild mushroom risotto"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Wild Mushroom Risotto</div>
+          <div class="menu-item-desc">Aged parmesan, black truffle, chive oil.</div>
+        </div>
+        <div class="menu-item-price">$27</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/short-rib/200/200" alt="Slow-braised short rib"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Slow-Braised Short Rib</div>
+          <div class="menu-item-desc">Red wine jus, root vegetable purée.</div>
+        </div>
+        <div class="menu-item-price">$36</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="desserts">
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/chocolate-tart/200/200" alt="Dark chocolate tart"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Dark Chocolate Tart</div>
+          <div class="menu-item-desc">Sea salt, espresso cream.</div>
+        </div>
+        <div class="menu-item-price">$13</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/basque-cheesecake/200/200" alt="Basque cheesecake"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Basque Cheesecake <span class="tag">Chef's Pick</span></div>
+          <div class="menu-item-desc">Burnt top, vanilla bean, berry compote.</div>
+        </div>
+        <div class="menu-item-price">$14</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/affogato/200/200" alt="Affogato"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Affogato</div>
+          <div class="menu-item-desc">Vanilla gelato, double espresso, amaretti.</div>
+        </div>
+        <div class="menu-item-price">$10</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/poached-pear/200/200" alt="Poached pear"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Poached Pear</div>
+          <div class="menu-item-desc">Mulled wine syrup, mascarpone, candied walnut.</div>
+        </div>
+        <div class="menu-item-price">$12</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="wine">
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/red-blend/200/200" alt="House red wine blend"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">House Red Blend</div>
+          <div class="menu-item-desc">Glass / Bottle — medium body, dark fruit.</div>
+        </div>
+        <div class="menu-item-price">$13 / $52</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/orange-wine/200/200" alt="Orange natural wine"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Orange Natural Wine</div>
+          <div class="menu-item-desc">Glass / Bottle — skin-contact, citrus & spice.</div>
+        </div>
+        <div class="menu-item-price">$15 / $60</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/old-fashioned/200/200" alt="Old fashioned cocktail"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Old Fashioned</div>
+          <div class="menu-item-desc">Bourbon, demerara, orange bitters, smoked glass.</div>
+        </div>
+        <div class="menu-item-price">$17</div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-img"><img src="https://picsum.photos/seed/sparkling-rose/200/200" alt="Sparkling rosé"></div>
+      <div class="menu-item-body">
+        <div class="menu-item-left">
+          <div class="menu-item-name">Sparkling Rosé</div>
+          <div class="menu-item-desc">Glass / Bottle — crisp, red berry, dry finish.</div>
+        </div>
+        <div class="menu-item-price">$16 / $64</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="reserve">
+  <div class="reveal">
+    <h2>Save your table<br><em>before the city does.</em></h2>
+    <p>Walk-ins are welcome, but our window seats fill fast on weekend evenings. Reserve ahead for the full Ember & Oak experience.</p>
+    <a href="#" class="btn primary">Reserve a Table</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-col">
+    <h4>Ember & Oak</h4>
+    <p>14 Lantern Street<br>Downtown District</p>
+  </div>
+  <div class="footer-col">
+    <h4>Hours</h4>
+    <p>Tue – Sun · 5:00 PM – 11:30 PM<br>Closed Mondays</p>
+  </div>
+  <div class="footer-col">
+    <h4>Contact</h4>
+    <a href="#">hello@emberoak.co</a>
+    <a href="#">+1 (555) 014‑2290</a>
+  </div>
+  <div class="footer-col">
+    <h4>Follow</h4>
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+  </div>
+</footer>
+<div class="footer-bottom">© 2026 Ember & Oak — All Rights Reserved</div>
+
+<script>
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', ()=>{
+    header.classList.toggle('scrolled', window.scrollY > 40);
+  }, {passive:true});
+
+  const revealObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting) entry.target.classList.add('in');
+    });
+  }, {threshold:0.2});
+  document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+  const tabs = document.querySelectorAll('.menu-tab');
+  const grids = document.querySelectorAll('.menu-grid');
+  tabs.forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      tabs.forEach(t=>t.classList.remove('active'));
+      grids.forEach(g=>g.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
